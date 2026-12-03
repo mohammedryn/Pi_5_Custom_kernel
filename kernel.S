@@ -21,6 +21,9 @@ kernel_entry:
     add x9, x9, #1
     stp x9, x6, [x1, #16]         // Heartbeat and its timestamp
     bl mailbox_commit
+    .ifdef ARGUS_STALL
+    b .Lpark
+    .endif
     b .Lheartbeat
 
 .Lpark:

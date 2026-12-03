@@ -29,3 +29,10 @@ check: all
 .PHONY: check-qemu
 check-qemu: check
 	timeout 8 python3 tests/test_boot.py
+
+.PHONY: stall check-stall
+stall:
+	$(MAKE) BUILD=build/stall ASFLAGS=--defsym=ARGUS_STALL=1 check
+
+check-stall: stall
+	BUILD=build/stall timeout 8 python3 tests/test_stall.py
