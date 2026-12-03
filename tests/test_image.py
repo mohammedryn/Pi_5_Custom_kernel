@@ -15,3 +15,5 @@ assert {"[pi5]", "kernel_address=0x80000", "kernel=argus-pi5.img",
         "arm_64bit=1", "enable_jtag_gpio=1", "os_check=0"} <= set(config)
 ram = struct.unpack_from("<IIQQQQQ", elf, phoff + 56)
 assert ram == (1, 6, 0, 0x100000, 0x100000, 0, 0x5000)
+disassembly = (build / "argus.dis").read_text()
+assert "tst\tx3, #0xffff" in disassembly.split("<kernel_entry>:")[0], "boot gate must include Aff1"

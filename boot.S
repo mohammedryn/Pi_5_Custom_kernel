@@ -3,7 +3,7 @@
 _start:
     msr daifset, #0xf
     mrs x3, mpidr_el1
-    tst x3, #0xff
+    tst x3, #0xffff               // Pi 5 uses Aff1; Pi 4B QEMU uses Aff0
     b.ne .Lpark
 
     mrs x2, CurrentEL
