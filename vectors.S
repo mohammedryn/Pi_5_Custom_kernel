@@ -5,6 +5,12 @@ vectors:
     .irp slot,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
     .if \slot == 4
         b .Lsync_el2h
+    .elseif \slot == 5
+        .ifdef ARGUS_GIC
+        b gic_irq
+        .else
+        b .Lpark
+        .endif
     .else
         b .Lpark
     .endif

@@ -9,10 +9,10 @@ kernel_entry:
     tbnz x10, #34, .Lpark         // This table uses the non-VHE EL2 regime
     bl mmu_enable
     .endif
+    cbz x5, .Lpark                // Firmware did not report counter frequency
     .ifdef ARGUS_GIC
     bl gic_setup
     .endif
-    cbz x5, .Lpark                // Firmware did not report counter frequency
     lsr x5, x5, #2                // One publication per quarter second
     mov w3, #2                    // Milestone 2: kernel heartbeat
     mov x9, #0
