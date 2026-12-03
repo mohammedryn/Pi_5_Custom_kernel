@@ -72,3 +72,15 @@ dcc:
 check-dcc: dcc
 	python3 tests/test_dcc_image.py
 	BUILD=build/dcc timeout 8 python3 tests/test_boot.py
+
+.PHONY: irq-pi5 check-irq check-irq-unrouted
+irq-pi5:
+	$(MAKE) BUILD=build/irq-pi5 ASFLAGS=--defsym=ARGUS_GIC=1 check
+
+check-irq:
+	$(MAKE) BUILD=build/gic-qemu ASFLAGS='--defsym=ARGUS_GIC=1 --defsym=ARGUS_GIC_PI4=1' check-qemu
+	BUILD=build/gic-qemu timeout 8 python3 tests/test_gic.py
+
+check-irq-unrouted:
+	$(MAKE) BUILD=build/irq-unrouted ASFLAGS='--defsym=ARGUS_GIC=1 --defsym=ARGUS_GIC_PI4=1 --defsym=ARGUS_IRQ_UNROUTED=1' check-qemu
+	BUILD=build/irq-unrouted EXPECT_UNROUTED=1 timeout 8 python3 tests/test_gic.py

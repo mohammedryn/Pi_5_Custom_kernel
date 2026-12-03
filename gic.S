@@ -34,7 +34,11 @@ gic_setup:
     mov w12, #1
     msr cnthp_ctl_el2, x12
     mrs x12, hcr_el2
+    .ifdef ARGUS_IRQ_UNROUTED
+    bic x12, x12, #0x10               // Reproduce the missing route to EL2
+    .else
     orr x12, x12, #0x10               // IMO routes physical IRQ to EL2
+    .endif
     msr hcr_el2, x12
     isb
     msr daifclr, #2
