@@ -50,3 +50,10 @@ mmu:
 check-mmu: mmu
 	BUILD=build/mmu timeout 8 python3 tests/test_mmu_tables.py
 	BUILD=build/mmu timeout 8 python3 tests/test_boot.py
+
+.PHONY: page-fault check-page-fault
+page-fault:
+	$(MAKE) BUILD=build/page-fault ASFLAGS='--defsym=ARGUS_MMU=1 --defsym=ARGUS_PAGE_FAULT=1' check
+
+check-page-fault: page-fault
+	BUILD=build/page-fault timeout 8 python3 tests/test_page_fault.py

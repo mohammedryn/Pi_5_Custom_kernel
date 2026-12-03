@@ -35,6 +35,10 @@ kernel_entry:
     .ifdef ARGUS_BRK
     brk #0x432
     .endif
+    .ifdef ARGUS_PAGE_FAULT
+    ldr x10, =__stack_top           // First unmapped page above the boot stack
+    ldr x10, [x10]
+    .endif
     b .Lheartbeat
 
 .Lpark:
