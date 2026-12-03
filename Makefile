@@ -57,3 +57,10 @@ page-fault:
 
 check-page-fault: page-fault
 	BUILD=build/page-fault timeout 8 python3 tests/test_page_fault.py
+
+.PHONY: incomplete check-incomplete
+incomplete:
+	$(MAKE) BUILD=build/incomplete ASFLAGS=--defsym=ARGUS_INCOMPLETE=1 check
+
+check-incomplete: incomplete
+	BUILD=build/incomplete timeout 8 python3 tests/test_incomplete.py

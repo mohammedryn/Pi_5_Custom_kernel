@@ -25,6 +25,9 @@ kernel_entry:
     add w4, w4, #1                // Odd sequence: update in progress
     str w4, [x1]
     dsb sy
+    .ifdef ARGUS_INCOMPLETE
+    cbnz x9, .Lpark               // Stop after invalidating the second update
+    .endif
     str w3, [x1, #12]
     add x9, x9, #1
     stp x9, x6, [x1, #16]         // Heartbeat and its timestamp
