@@ -21,6 +21,7 @@ _start:
     ldr x1, =__mailbox
     bl mailbox_init
     b kernel_entry                // x0: firmware arg, x1: mailbox, x2: EL
+                                  // w4: sequence, x5: Hz, x6: boot ticks
 
 .Lpark:
     wfe

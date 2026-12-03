@@ -24,3 +24,7 @@ build/argus.dis: build/argus.elf
 
 check: all
 	python3 tests/test_image.py
+
+.PHONY: check-qemu
+check-qemu: check
+	timeout 8 python3 tests/test_boot.py

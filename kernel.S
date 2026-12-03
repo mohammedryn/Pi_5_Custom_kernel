@@ -1,5 +1,28 @@
 .text
 .global kernel_entry
 kernel_entry:
-1:  wfe
-    b 1b
+    cbz x5, .Lpark                // Firmware did not report counter frequency
+    lsr x5, x5, #2                // One publication per quarter second
+    mov w3, #2                    // Milestone 2: kernel heartbeat
+    mov x9, #0
+.Lheartbeat:
+    mov x7, x6                    // Last physical-counter sample
+.Lwait:
+    isb
+    mrs x6, cntpct_el0
+    sub x8, x6, x7
+    cmp x8, x5
+    b.lo .Lwait
+
+    add w4, w4, #1                // Odd sequence: update in progress
+    str w4, [x1]
+    dsb sy
+    str w3, [x1, #12]
+    add x9, x9, #1
+    stp x9, x6, [x1, #16]         // Heartbeat and its timestamp
+    bl mailbox_commit
+    b .Lheartbeat
+
+.Lpark:
+    wfe
+    b .Lpark
