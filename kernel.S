@@ -1,5 +1,5 @@
 .text
-.global kernel_entry
+.global kernel_entry, kernel_heartbeat
 kernel_entry:
     adr x3, vectors
     msr vbar_el2, x3
@@ -13,6 +13,7 @@ kernel_entry:
     .ifdef ARGUS_GIC
     bl gic_setup
     .endif
+kernel_heartbeat:
     lsr x5, x5, #2                // One publication per quarter second
     mov w3, #2                    // Milestone 2: kernel heartbeat
     mov x9, #0

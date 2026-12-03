@@ -24,6 +24,9 @@ _start:
     str xzr, [x1, #0x300]
     .endif
     bl mailbox_init
+    .ifdef ARGUS_SMP
+    bl smp_start
+    .endif
     b kernel_entry                // x0: firmware arg, x1: mailbox, x2: EL
                                   // w4: sequence, x5: Hz, x6: boot ticks
 
