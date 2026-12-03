@@ -1,0 +1,10 @@
+"""Catch firmware/ELF/raw-image address mismatches."""
+import pathlib
+import struct
+
+elf = pathlib.Path("build/argus.elf").read_bytes()
+assert elf[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<H", elf, 18)[0] == 183
+entry, phoff = struct.unpack_from("<QQ", elf, 24)
+kind, _, offset, _, pa, size = struct.unpack_from("<IIQQQQ", elf, phoff)
+assert kind == 1 and pa == entry == 0x80000 and size >= 4
+assert pathlib.Path("build/argus-pi5.img").read_bytes() == elf[offset:offset + size]
