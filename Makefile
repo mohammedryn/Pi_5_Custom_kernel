@@ -91,3 +91,8 @@ bad-vector:
 
 check-bad-vector: bad-vector
 	BUILD=build/bad-vector timeout 8 python3 tests/test_bad_vector.py
+
+.PHONY: smp-pi5
+smp-pi5:
+	$(MAKE) BUILD=build/smp-pi5 ASFLAGS='--defsym=ARGUS_SMP=1 --defsym=ARGUS_SMP_PSCI=1' check
+	BUILD=build/smp-pi5 python3 tests/test_psci_image.py
