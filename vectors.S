@@ -43,6 +43,26 @@ vectors:
     mrs x1, esr_el2
     mrs x2, elr_el2
     stp x1, x2, [x0, #8]
+    mov x4, #0                    // FAR validity flag
+    mov x5, #0
+    ubfx x3, x1, #26, #6          // ESR exception class
+    cmp x3, #0x21                // EL2 instruction abort
+    b.eq .Lcheck_fsc
+    cmp x3, #0x25                // EL2 data abort
+    b.ne .Lsave_far
+.Lcheck_fsc:
+    tbnz x1, #10, .Lsave_far     // FnV: fault address not valid
+    and x3, x1, #0x3f
+    cmp x3, #0x0f                // Address size, translation, access, permission
+    b.hi .Lsave_far
+    mrs x5, far_el2
+    mov x4, #1
+.Lsave_far:
+    stp x4, x5, [x0, #0x28]
+    movz w3, #0x4752
+    movk w3, #0x5845, lsl #16     // "RGEX"
+    mov w4, #1
+    stp w3, w4, [x0, #0x38]      // Magic, crash ABI version
     mrs x1, spsr_el2
     ldur x2, [x0, #-0xe0]         // Boot-stage tick at mailbox +0x20
     stp x1, x2, [x0, #0x18]

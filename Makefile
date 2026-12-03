@@ -36,3 +36,10 @@ stall:
 
 check-stall: stall
 	BUILD=build/stall timeout 8 python3 tests/test_stall.py
+
+.PHONY: brk check-brk
+brk:
+	$(MAKE) BUILD=build/brk ASFLAGS=--defsym=ARGUS_BRK=1 check
+
+check-brk: brk
+	BUILD=build/brk timeout 8 python3 tests/test_brk.py

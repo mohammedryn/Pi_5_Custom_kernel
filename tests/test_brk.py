@@ -24,3 +24,4 @@ with boot() as words:
     assert values[1:5] == [0x100000, 2, 2, 4] and values[9] == 1
     assert values[30:] == [pc, 0x105000]
     print(f"QEMU BRK: vector +0x200, ESR={record[2]:#x}, ELR={pc:#x}, preserved SP={values[31]:#x}")
+    assert words(0x100128, 6) == (0, 0, 0, 0, 0x58454752, 1)
