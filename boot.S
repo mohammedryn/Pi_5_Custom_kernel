@@ -19,6 +19,7 @@ _start:
     ldr x3, =__stack_top
     mov sp, x3
     ldr x1, =__mailbox
+    bl mailbox_init
     b kernel_entry                // x0: firmware arg, x1: mailbox, x2: EL
 
 .Lpark:
