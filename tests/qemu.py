@@ -4,12 +4,14 @@ import os
 import re
 import subprocess
 from contextlib import contextmanager
+from pathlib import Path
 
 
 @contextmanager
 def boot():
+    image = Path(os.environ.get("BUILD", "build")) / "argus-pi5.img"
     command = [os.environ.get("QEMU", "qemu-system-aarch64"),
-               "-M", "raspi4b", "-kernel", "build/argus-pi5.img",
+               "-M", "raspi4b", "-kernel", str(image),
                "-display", "none", "-serial", "none", "-qmp", "stdio"]
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           text=True) as qemu:

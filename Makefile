@@ -1,3 +1,4 @@
+export BUILD ?= build
 CROSS_COMPILE ?= aarch64-linux-gnu-
 AS = $(CROSS_COMPILE)as
 LD = $(CROSS_COMPILE)ld
@@ -5,21 +6,21 @@ OBJCOPY = $(CROSS_COMPILE)objcopy
 OBJDUMP = $(CROSS_COMPILE)objdump
 
 .PHONY: all check
-all: build/argus-pi5.img build/argus.dis
+all: $(BUILD)/argus-pi5.img $(BUILD)/argus.dis $(BUILD)/argus.map
 
-build:
+$(BUILD):
 	mkdir -p $@
 
-build/%.o: %.S | build
-	$(AS) -g -o $@ $<
+$(BUILD)/%.o: %.S | $(BUILD)
+	$(AS) $(ASFLAGS) -g -o $@ $<
 
-build/argus.elf build/argus.map &: build/boot.o build/kernel.o build/mailbox.o link.ld
-	$(LD) -T link.ld -Map=build/argus.map -o build/argus.elf $(filter %.o,$^)
+$(BUILD)/argus.elf $(BUILD)/argus.map &: $(BUILD)/boot.o $(BUILD)/kernel.o $(BUILD)/mailbox.o link.ld
+	$(LD) -T link.ld -Map=$(BUILD)/argus.map -o $(BUILD)/argus.elf $(filter %.o,$^)
 
-build/argus-pi5.img: build/argus.elf
+$(BUILD)/argus-pi5.img: $(BUILD)/argus.elf
 	$(OBJCOPY) -O binary $< $@
 
-build/argus.dis: build/argus.elf
+$(BUILD)/argus.dis: $(BUILD)/argus.elf
 	$(OBJDUMP) -d $< > $@
 
 check: all
