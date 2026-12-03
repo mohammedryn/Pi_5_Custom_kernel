@@ -32,6 +32,11 @@ kernel_entry:
     add x9, x9, #1
     stp x9, x6, [x1, #16]         // Heartbeat and its timestamp
     bl mailbox_commit
+    .ifdef ARGUS_DCC
+    mrs x10, mdccsr_el0
+    tbnz x10, #29, .Lheartbeat    // Leave a pending word for the probe
+    msr dbgdtrtx_el0, x9          // Send low 32 bits of the committed heartbeat
+    .endif
     .ifdef ARGUS_STALL
     b .Lpark
     .endif

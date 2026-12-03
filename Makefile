@@ -64,3 +64,11 @@ incomplete:
 
 check-incomplete: incomplete
 	BUILD=build/incomplete timeout 8 python3 tests/test_incomplete.py
+
+.PHONY: dcc check-dcc
+dcc:
+	$(MAKE) BUILD=build/dcc ASFLAGS=--defsym=ARGUS_DCC=1 check
+
+check-dcc: dcc
+	python3 tests/test_dcc_image.py
+	BUILD=build/dcc timeout 8 python3 tests/test_boot.py
