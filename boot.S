@@ -19,6 +19,10 @@ _start:
     ldr x3, =__stack_top
     mov sp, x3
     ldr x1, =__mailbox
+    str wzr, [x1, #0x100]         // Invalidate any prior crash record
+    .ifdef ARGUS_MMU
+    str xzr, [x1, #0x300]
+    .endif
     bl mailbox_init
     b kernel_entry                // x0: firmware arg, x1: mailbox, x2: EL
                                   // w4: sequence, x5: Hz, x6: boot ticks

@@ -13,6 +13,7 @@ SECTIONS {
     .stack (NOLOAD) : ALIGN(16) {
         . += 0x4000;
         __stack_top = .;
+        . += 0xc000; /* Three 16 KiB secondary stacks. */
     }
     /DISCARD/ : { *(.note.GNU-stack) }
 }

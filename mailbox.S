@@ -9,10 +9,6 @@ mailbox_init:
     stp w3, w4, [x1, #4]           // Magic, ABI version 1
     str w4, [x1, #12]              // Milestone 1: boot stage
     str xzr, [x1, #16]             // Heartbeat
-    str wzr, [x1, #0x100]         // Invalidate any prior crash record
-    .ifdef ARGUS_MMU
-    str xzr, [x1, #0x300]
-    .endif
     mrs x5, cntfrq_el0
     isb
     mrs x6, cntpct_el0
