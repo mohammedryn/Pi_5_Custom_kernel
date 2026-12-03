@@ -44,6 +44,11 @@ kernel_entry:
     b .Lpark
     .endif
     .ifdef ARGUS_BRK
+    .ifdef ARGUS_BAD_VECTOR
+    adr x10, bad_vectors
+    msr vbar_el2, x10
+    isb
+    .endif
     brk #0x432
     .endif
     .ifdef ARGUS_PAGE_FAULT

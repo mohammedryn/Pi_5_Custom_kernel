@@ -79,3 +79,13 @@ vectors:
 .Lpark:
     wfe
     b .Lpark
+
+.ifdef ARGUS_BAD_VECTOR
+.balign 2048
+.global bad_vectors
+bad_vectors:
+    .rept 16
+    b .Lpark
+    .balign 128
+    .endr
+.endif

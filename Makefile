@@ -84,3 +84,10 @@ check-irq:
 check-irq-unrouted:
 	$(MAKE) BUILD=build/irq-unrouted ASFLAGS='--defsym=ARGUS_GIC=1 --defsym=ARGUS_GIC_PI4=1 --defsym=ARGUS_IRQ_UNROUTED=1' check-qemu
 	BUILD=build/irq-unrouted EXPECT_UNROUTED=1 timeout 8 python3 tests/test_gic.py
+
+.PHONY: bad-vector check-bad-vector
+bad-vector:
+	$(MAKE) BUILD=build/bad-vector ASFLAGS='--defsym=ARGUS_BRK=1 --defsym=ARGUS_BAD_VECTOR=1' check
+
+check-bad-vector: bad-vector
+	BUILD=build/bad-vector timeout 8 python3 tests/test_bad_vector.py
