@@ -96,3 +96,12 @@ check-bad-vector: bad-vector
 smp-pi5:
 	$(MAKE) BUILD=build/smp-pi5 ASFLAGS='--defsym=ARGUS_SMP=1 --defsym=ARGUS_SMP_PSCI=1' check
 	BUILD=build/smp-pi5 python3 tests/test_psci_image.py
+
+.PHONY: check-smp check-all
+check-smp:
+	$(MAKE) BUILD=build/smp-qemu ASFLAGS=--defsym=ARGUS_SMP=1 check
+	BUILD=build/smp-qemu timeout 8 python3 tests/test_smp.py
+
+check-all: check-qemu check-stall check-incomplete check-brk check-mmu check-page-fault \
+	check-bad-vector check-dcc check-irq check-irq-unrouted check-smp irq-pi5 smp-pi5
+	python3 tests/test_run_summary.py
