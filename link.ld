@@ -4,6 +4,7 @@ ENTRY(_start)
 SECTIONS {
     . = 0x80000;
     .text : { KEEP(*(.text.boot)) *(.text .text.*) }
+    .rodata : { *(.rodata .rodata.*) }
 
     .mailbox 0x100000 (NOLOAD) : {
         __mailbox = .;
