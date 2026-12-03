@@ -14,7 +14,7 @@ $(BUILD):
 $(BUILD)/%.o: %.S | $(BUILD)
 	$(AS) $(ASFLAGS) -g -o $@ $<
 
-$(BUILD)/argus.elf $(BUILD)/argus.map &: $(BUILD)/boot.o $(BUILD)/kernel.o $(BUILD)/mailbox.o $(BUILD)/vectors.o $(BUILD)/mmu.o link.ld
+$(BUILD)/argus.elf $(BUILD)/argus.map &: $(BUILD)/boot.o $(BUILD)/kernel.o $(BUILD)/mailbox.o $(BUILD)/vectors.o $(BUILD)/mmu.o $(BUILD)/gic.o link.ld
 	$(LD) -T link.ld -Map=$(BUILD)/argus.map -o $(BUILD)/argus.elf $(filter %.o,$^)
 
 $(BUILD)/argus-pi5.img: $(BUILD)/argus.elf
