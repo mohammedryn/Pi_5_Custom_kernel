@@ -18,6 +18,11 @@ vectors:
     .endr
 .Lsync_el2h:
     stp x0, x1, [sp, #-16]!       // Preserve the two scratch registers first
+    .ifdef ARGUS_SMP
+    mrs x0, mpidr_el1
+    tst x0, #0xffff
+    b.ne .Lpark                  // Core 0 owns the single crash record
+    .endif
     ldr x0, =__mailbox + 0x100
     ldr w1, [x0]
     cbnz w1, .Lpark               // First terminal capture owns this record

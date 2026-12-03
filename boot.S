@@ -23,6 +23,11 @@ _start:
     .ifdef ARGUS_MMU
     str xzr, [x1, #0x300]
     .endif
+    .ifdef ARGUS_SMP
+    str wzr, [x1, #0x40]          // Clear retained slots before release
+    str wzr, [x1, #0x80]
+    str wzr, [x1, #0xc0]
+    .endif
     bl mailbox_init
     .ifdef ARGUS_SMP
     bl smp_start
