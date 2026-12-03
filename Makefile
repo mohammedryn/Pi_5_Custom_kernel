@@ -13,7 +13,7 @@ build:
 build/%.o: %.S | build
 	$(AS) -g -o $@ $<
 
-build/argus.elf build/argus.map &: build/boot.o link.ld
+build/argus.elf build/argus.map &: build/boot.o build/kernel.o link.ld
 	$(LD) -T link.ld -Map=build/argus.map -o build/argus.elf $(filter %.o,$^)
 
 build/argus-pi5.img: build/argus.elf

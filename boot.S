@@ -1,4 +1,26 @@
 .section .text.boot, "ax"
 .global _start
 _start:
-    b _start
+    msr daifset, #0xf
+    mrs x3, mpidr_el1
+    tst x3, #0xff
+    b.ne .Lpark
+
+    mrs x2, CurrentEL
+    lsr x2, x2, #2
+    cmp x2, #2
+    b.ne .Lpark
+    mrs x3, sctlr_el2
+    tbnz x3, #0, .Lpark            // M: MMU enabled
+    tbnz x3, #2, .Lpark            // C: data cache enabled
+    tbnz x3, #25, .Lpark           // EE: big-endian data
+
+    msr spsel, #1
+    ldr x3, =__stack_top
+    mov sp, x3
+    ldr x1, =__mailbox
+    b kernel_entry                // x0: firmware arg, x1: mailbox, x2: EL
+
+.Lpark:
+    wfe
+    b .Lpark
