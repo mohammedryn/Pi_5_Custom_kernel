@@ -43,3 +43,10 @@ brk:
 
 check-brk: brk
 	BUILD=build/brk timeout 8 python3 tests/test_brk.py
+
+.PHONY: mmu check-mmu
+mmu:
+	$(MAKE) BUILD=build/mmu ASFLAGS=--defsym=ARGUS_MMU=1 check
+check-mmu: mmu
+	BUILD=build/mmu timeout 8 python3 tests/test_mmu_tables.py
+	BUILD=build/mmu timeout 8 python3 tests/test_boot.py

@@ -4,6 +4,11 @@ kernel_entry:
     adr x3, vectors
     msr vbar_el2, x3
     isb
+    .ifdef ARGUS_MMU
+    mrs x10, hcr_el2
+    tbnz x10, #34, .Lpark         // This table uses the non-VHE EL2 regime
+    bl mmu_enable
+    .endif
     cbz x5, .Lpark                // Firmware did not report counter frequency
     lsr x5, x5, #2                // One publication per quarter second
     mov w3, #2                    // Milestone 2: kernel heartbeat

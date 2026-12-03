@@ -1,3 +1,5 @@
+from time import sleep
+from qemu import boot
 import os
 from pathlib import Path
 import re
@@ -20,3 +22,12 @@ assert not any(l3[:128]) and not any(l3[261:])
 assert l3[128:256] == tuple(pa | 0x783 for pa in range(0x80000, 0x100000, 4096))
 assert l3[256] == 0x0040000000100707   # Identity, XN, AttrIdx 1, RW
 assert l3[257:261] == tuple(pa | 0x0040000000000703 for pa in range(0x101000, 0x105000, 4096))
+
+with boot() as words:
+    for _ in range(50):
+        sctlr, = words(0x100300, 1)
+        if sctlr & 0x5 == 0x5:
+            break
+        sleep(0.02)
+    else:
+        raise AssertionError(f"no post-switch SCTLR_EL2 sample: {sctlr:#x}")

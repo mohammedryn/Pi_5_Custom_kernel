@@ -22,4 +22,28 @@ mmu_l3:
     .set pa, pa + 4096
     .endr
     .fill 251, 8, 0
+
+.text
+.global mmu_enable
+mmu_enable:
+    mov x10, #0x44ff               // Attr 1: Normal NC, Attr 0: Normal WB
+    msr mair_el2, x10
+    ldr x10, =0x80803522           // 4 KiB granule, 30-bit VA, 32-bit PA
+    msr tcr_el2, x10
+    adrp x10, mmu_l2
+    msr ttbr0_el2, x10
+    dsb sy
+    tlbi alle2
+    dsb sy
+    isb
+
+    mrs x10, sctlr_el2
+    orr x10, x10, #1               // M: enable translation
+    orr x10, x10, #4               // C: use mapping's data cache attributes
+    msr sctlr_el2, x10
+    isb
+    mrs x10, sctlr_el2
+    str x10, [x1, #0x300]          // Observed state through the new mapping
+    dsb sy
+    ret
 .endif
