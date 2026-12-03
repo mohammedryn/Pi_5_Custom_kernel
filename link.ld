@@ -4,5 +4,14 @@ ENTRY(_start)
 SECTIONS {
     . = 0x80000;
     .text : { KEEP(*(.text.boot)) *(.text .text.*) }
+
+    .mailbox 0x100000 (NOLOAD) : {
+        __mailbox = .;
+        . += 0x1000;
+    }
+    .stack (NOLOAD) : ALIGN(16) {
+        . += 0x4000;
+        __stack_top = .;
+    }
     /DISCARD/ : { *(.note.GNU-stack) }
 }
