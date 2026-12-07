@@ -81,6 +81,18 @@ vectors:
     mov w1, #2
     str w1, [x0]
     dsb sy
+    .ifdef ARGUS_DCC
+    mov w2, w3                    // Frame starts with RGEX
+    add x3, x0, #0x140           // One past the committed crash record
+.Ldcc_wait:
+    mrs x1, mdccsr_el0
+    tbnz x1, #29, .Ldcc_wait      // Preserve the pending word until read
+    msr dbgdtrtx_el0, x2
+    cmp x0, x3
+    b.eq .Lpark
+    ldr w2, [x0], #4
+    b .Ldcc_wait
+    .endif
 .Lpark:
     wfe
     b .Lpark

@@ -70,8 +70,14 @@ dcc:
 	$(MAKE) BUILD=build/dcc ASFLAGS=--defsym=ARGUS_DCC=1 check
 
 check-dcc: dcc
-	python3 tests/test_dcc_image.py
+	BUILD=build/dcc python3 tests/test_dcc_image.py
 	BUILD=build/dcc timeout 8 python3 tests/test_boot.py
+
+.PHONY: check-dcc-brk
+check-dcc-brk:
+	$(MAKE) BUILD=build/dcc-brk ASFLAGS='--defsym=ARGUS_DCC=1 --defsym=ARGUS_BRK=1' check
+	BUILD=build/dcc-brk python3 tests/test_dcc_image.py
+	BUILD=build/dcc-brk timeout 8 python3 tests/test_brk.py
 
 .PHONY: irq-pi5 check-irq check-irq-unrouted
 irq-pi5:
@@ -103,7 +109,7 @@ check-smp:
 	BUILD=build/smp-qemu timeout 8 python3 tests/test_smp.py
 
 check-all: check-qemu check-stall check-incomplete check-brk check-mmu check-page-fault \
-	check-bad-vector check-dcc check-irq check-irq-unrouted check-smp irq-pi5 smp-pi5
+	check-bad-vector check-dcc check-dcc-brk check-irq check-irq-unrouted check-smp irq-pi5 smp-pi5
 	python3 tests/test_run_summary.py
 
 .PHONY: uart-pi5 check-uart
