@@ -14,7 +14,7 @@ $(BUILD):
 $(BUILD)/%.o: %.S | $(BUILD)
 	$(AS) $(ASFLAGS) -g -o $@ $<
 
-$(BUILD)/argus.elf $(BUILD)/argus.map &: $(BUILD)/boot.o $(BUILD)/kernel.o $(BUILD)/mailbox.o $(BUILD)/vectors.o $(BUILD)/mmu.o $(BUILD)/gic.o $(BUILD)/smp.o link.ld
+$(BUILD)/argus.elf $(BUILD)/argus.map &: $(BUILD)/boot.o $(BUILD)/kernel.o $(BUILD)/mailbox.o $(BUILD)/vectors.o $(BUILD)/mmu.o $(BUILD)/gic.o $(BUILD)/smp.o $(BUILD)/uart.o link.ld
 	$(LD) -T link.ld -Map=$(BUILD)/argus.map -o $(BUILD)/argus.elf $(filter %.o,$^)
 
 $(BUILD)/argus-pi5.img: $(BUILD)/argus.elf
@@ -105,3 +105,12 @@ check-smp:
 check-all: check-qemu check-stall check-incomplete check-brk check-mmu check-page-fault \
 	check-bad-vector check-dcc check-irq check-irq-unrouted check-smp irq-pi5 smp-pi5
 	python3 tests/test_run_summary.py
+
+.PHONY: uart-pi5 check-uart
+uart-pi5:
+	$(MAKE) BUILD=build/uart-pi5 ASFLAGS=--defsym=ARGUS_UART=1 check
+	cp build/uart-pi5/argus-pi5.img build/uart-pi5/argus-uart.img
+	sed -e 's/kernel=argus-pi5.img/kernel=argus-uart.img/' -e 's/enable_jtag_gpio=1/enable_uart=1/' config.txt > build/uart-pi5/config.txt
+check-uart:
+	$(MAKE) BUILD=build/uart-qemu ASFLAGS='--defsym=ARGUS_UART=1 --defsym=ARGUS_UART_PI4=1' check
+	ARGUS_UART_IMAGE=build/uart-qemu/argus-pi5.img python3 tests/test_uart.py

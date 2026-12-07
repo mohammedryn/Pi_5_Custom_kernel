@@ -18,6 +18,10 @@ _start:
     msr spsel, #1
     ldr x3, =__stack_top
     mov sp, x3
+    .ifdef ARGUS_UART
+    mov w10, #69                 // E: entry checks passed, stack ready
+    bl uart_mark
+    .endif
     ldr x1, =__mailbox
     str wzr, [x1, #0x100]         // Invalidate any prior crash record
     .ifdef ARGUS_MMU
