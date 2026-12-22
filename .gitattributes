@@ -1,4 +1,3 @@
-# Exclude Python QEMU test harnesses and report helpers from repo language stats
-tests/** linguist-detectable=false
-tools/** linguist-detectable=false
-rt/test_boot.py linguist-detectable=false
+tests/* linguist-vendored
+tools/* linguist-vendored
+rt/test_boot.py linguist-vendored
