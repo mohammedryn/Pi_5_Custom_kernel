@@ -1,4 +1,4 @@
-# ARGUS
+# ARGUS Kernel — Bare-Metal AArch64 Diagnostics & RT Kernel for Pi 5
 
 ARGUS is a bare-metal AArch64 project for the Raspberry Pi 5. It has two builds. The original image records boot progress and crash state for an external debug probe. The single-core real-time image runs a preemptive scheduler and measures how priority inheritance affects a task with a deadline.
 
